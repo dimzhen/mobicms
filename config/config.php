@@ -7,6 +7,14 @@ $configGlobal = [
     'debug'     => getenv('BLOOM_DEBUG') === '1',
     'log_file'  => 'storage/log/app.log',
 
+    'database' => [
+        'host'   => getenv('BLOOM_DB_HOST') ?: 'mysql',
+        'port'   => getenv('BLOOM_DB_PORT') ?: '3306',
+        'dbname' => getenv('BLOOM_DB_NAME') ?: 'mobicms',
+        'user'   => getenv('BLOOM_DB_USER') ?: 'root',
+        'pass'   => (string) getenv('BLOOM_DB_PASSWORD'),
+    ],
+
     // Session
     'session'   => [
         'cookie_name'       => 'SESSID',
