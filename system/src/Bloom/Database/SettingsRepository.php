@@ -41,7 +41,12 @@ final class SettingsRepository
             return $default;
         }
 
+        /** @var mixed $value */
         $value = json_decode($row['setting_value'], true, 512, JSON_THROW_ON_ERROR);
+        if (!is_array($value) && !is_string($value) && !is_int($value) && !is_float($value) && !is_bool($value) && $value !== null) {
+            throw new RuntimeException('Unsupported stored setting value.');
+        }
+
         if (gettype($value) !== $row['value_type']) {
             throw new RuntimeException('Invalid stored setting type.');
         }
