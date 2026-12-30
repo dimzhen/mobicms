@@ -61,6 +61,8 @@ jobs:
           php bin/migrate.php
           php bin/migrate.php
           php bin/check-settings.php
+          BLOOM_CI_TEST=1 php bin/check-recovery.php
+          BLOOM_CI_TEST=1 php bin/check-session.php
           php -r 'require "vendor/autoload.php"; $c = require "config/container.php"; $p = $c->get(PDO::class); if ((int) $p->query("SELECT COUNT(*) FROM bloom__migrations")->fetchColumn() !== 2) exit(1); $p->query("SELECT session_id, modified, data FROM system__session LIMIT 0"); $p->query("SELECT setting_key, setting_value, value_type FROM bloom__settings LIMIT 0");'
       - name: HTTP runtime smoke test
         env:
