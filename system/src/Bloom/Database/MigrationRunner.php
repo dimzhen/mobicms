@@ -22,10 +22,7 @@ final class MigrationRunner
 
         try {
             $this->execute('CREATE TABLE IF NOT EXISTS bloom__migrations (migration_id VARCHAR(100) PRIMARY KEY, checksum CHAR(64) NOT NULL, executed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
-            $migrations = [
-                '001_session' => 'CREATE TABLE IF NOT EXISTS system__session (session_id CHAR(32) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, modified BIGINT UNSIGNED NOT NULL, data MEDIUMBLOB NOT NULL, INDEX (modified)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4',
-                '002_settings' => 'CREATE TABLE IF NOT EXISTS bloom__settings (setting_key VARCHAR(191) PRIMARY KEY, setting_value MEDIUMTEXT NOT NULL, value_type VARCHAR(20) NOT NULL, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4',
-            ];
+            $migrations = MigrationRegistry::definitions();
 
             foreach ($migrations as $id => $sql) {
                 $checksum = hash('sha256', $sql);
