@@ -38,3 +38,17 @@ jobs:
           BLOOM_DB_PASSWORD: ci-only-password
           BLOOM_DB_ROOT_PASSWORD: ci-only-root-password
         run: docker compose config --quiet
+
+      - name: HTTP runtime smoke test
+        run: |
+          php -S 127.0.0.1:8090 -t www www/index.php > /tmp/bloom-http.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/bloom-http.log' EXIT
+          for i in $(seq 1 20); do
+            if curl --silent --output /tmp/bloom-response --write-out '%{http_code}' http://127.0.0.1:8090/health | grep -qx 200; then
+              grep -q 'Bloom OK' /tmp/bloom-response
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1
