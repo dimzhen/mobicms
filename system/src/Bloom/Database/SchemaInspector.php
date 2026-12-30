@@ -48,6 +48,34 @@ final class SchemaInspector
             }
         }
 
-        return true;
+        return $this->hasPhysicalSchema();
+    }
+    private function hasPhysicalSchema(): bool
+    {
+        $expected = [
+            'bloom__migrations' => ['migration_id' => 'varchar', 'checksum' => 'char', 'executed_at' => 'timestamp'],
+            'system__session' => ['session_id' => 'char', 'modified' => 'bigint', 'data' => 'mediumblob'],
+            'bloom__settings' => ['setting_key' => 'varchar', 'setting_value' => 'mediumtext', 'value_type' => 'varchar', 'updated_at' => 'timestamp'],
+        ];
+        $columns = $this->pdo->prepare('SELECT DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ? AND IS_NULLABLE = ?');
+        $indexes = $this->pdo->prepare('SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ? ORDER BY SEQ_IN_INDEX');
+        if ($columns === false || $indexes === false) {
+            return false;
+        }
+
+        foreach ($expected as $table => $fields) {
+            foreach ($fields as $field => $type) {
+                if (!$columns->execute([$table, $field, 'NO']) || $columns->fetchColumn() !== $type) {
+                    return false;
+                }
+            }
+            if (!$indexes->execute([$table, 'PRIMARY']) || $indexes->fetchAll(PDO::FETCH_COLUMN) !== [array_key_first($fields)]) {
+                return false;
+            }
+        }
+
+        $index = $this->pdo->query("SELECT COUNT(*) FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'system__session' AND COLUMN_NAME = 'modified' AND SEQ_IN_INDEX = 1");
+
+        return $index !== false && (int) $index->fetchColumn() > 0;
     }
 }
