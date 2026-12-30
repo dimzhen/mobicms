@@ -1,0 +1,13 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'database' => [
+        'host'   => getenv('BLOOM_DB_HOST') ?: 'mysql',
+        'port'   => getenv('BLOOM_DB_PORT') ?: '3306',
+        'dbname' => getenv('BLOOM_DB_NAME') ?: 'mobicms',
+        'user'   => getenv('BLOOM_DB_USER') ?: 'root',
+        'pass'   => (string) getenv('BLOOM_DB_PASSWORD'),
+    ],
+];
