@@ -9,7 +9,9 @@ use Psr\Container\ContainerInterface;
 define('START_MEMORY', memory_get_usage());
 define('START_TIME', microtime(true));
 
-chdir('../');
+if (!chdir(dirname(__DIR__))) {
+    throw new RuntimeException('Unable to initialize application directory.');
+}
 require 'vendor/autoload.php';
 
 (function () {
