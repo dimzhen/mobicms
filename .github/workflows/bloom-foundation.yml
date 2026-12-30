@@ -10,6 +10,17 @@ permissions:
 jobs:
   foundation:
     runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root-password
+          MARIADB_DATABASE: mobicms
+          MARIADB_USER: mobicms
+          MARIADB_PASSWORD: ci-only-password
+        ports:
+          - 3306:3306
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=20
     strategy:
       fail-fast: false
       matrix:
@@ -41,6 +52,11 @@ jobs:
 
       - name: HTTP runtime smoke test
         env:
+          BLOOM_DB_HOST: 127.0.0.1
+          BLOOM_DB_PORT: '3306'
+          BLOOM_DB_NAME: mobicms
+          BLOOM_DB_USER: mobicms
+          BLOOM_DB_PASSWORD: ci-only-password
           BLOOM_DEBUG: '1'
           BLOOM_COOKIE_SECURE: '0'
         run: |
@@ -52,6 +68,8 @@ jobs:
             echo "HTTP status: $status"
             if [ "$status" = 200 ]; then
               grep -q 'Bloom OK' /tmp/bloom-response
+              curl --fail --silent --show-error http://127.0.0.1:8090/ready | grep -q 'Database OK'
+              curl --fail --silent --show-error http://127.0.0.1:8090/ | grep -q 'Bloom OK'
               exit 0
             fi
             sleep 1
