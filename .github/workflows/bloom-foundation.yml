@@ -34,4 +34,7 @@ jobs:
       - name: Dependency security audit
         run: composer audit --locked
       - name: Validate Docker Compose configuration
+        env:
+          BLOOM_DB_PASSWORD: ci-only-password
+          BLOOM_DB_ROOT_PASSWORD: ci-only-root-password
         run: docker compose config --quiet
