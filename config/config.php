@@ -2,16 +2,22 @@
 
 declare(strict_types=1);
 
+$env = static function (string $name, string $default): string {
+    $value = getenv($name);
+
+    return $value === false || $value === '' ? $default : $value;
+};
+
 $configGlobal = [
     // Common settings
     'debug'     => getenv('BLOOM_DEBUG') === '1',
     'log_file'  => 'storage/log/app.log',
 
     'database' => [
-        'host'   => getenv('BLOOM_DB_HOST') ?: 'mysql',
-        'port'   => getenv('BLOOM_DB_PORT') ?: '3306',
-        'dbname' => getenv('BLOOM_DB_NAME') ?: 'mobicms',
-        'user'   => getenv('BLOOM_DB_USER') ?: 'root',
+        'host'   => $env('BLOOM_DB_HOST', 'mysql'),
+        'port'   => $env('BLOOM_DB_PORT', '3306'),
+        'dbname' => $env('BLOOM_DB_NAME', 'mobicms'),
+        'user'   => $env('BLOOM_DB_USER', 'root'),
         'pass'   => (string) getenv('BLOOM_DB_PASSWORD'),
     ],
 
