@@ -19,7 +19,7 @@ services:
       - ./.docker/log:/var/log/apache2
       - ./.docker/log:/var/log/php84
     environment:
-      TZ: Europe/Tbilisi
+      TZ: ${TZ:-UTC}
     depends_on:
       - mysql
 
@@ -27,13 +27,13 @@ services:
     image: axllent/mailpit
     restart: unless-stopped
     ports:
-      - "8025:8025"
+      - "127.0.0.1:8025:8025"
 
   mysql:
     image: mariadb:lts
     restart: unless-stopped
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"
     volumes:
       - mysql-data:/var/lib/mysql
       # Импорт дампа данных (если есть) при инициализации контейнера.
