@@ -39,7 +39,7 @@ jobs:
       - name: Check platform requirements
         run: composer check-platform-reqs
       - name: PHP syntax checks
-        run: find config system/src www -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
+        run: find config system/src www bin -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
       - name: Bootstrap container smoke test
         run: php -r 'require "vendor/autoload.php"; $c = require "config/container.php"; if (!$c instanceof Psr\Container\ContainerInterface || !$c->get(HttpSoft\Basis\Application::class) instanceof HttpSoft\Basis\Application) { exit(1); }'
       - name: Dependency security audit
@@ -50,6 +50,17 @@ jobs:
           BLOOM_DB_ROOT_PASSWORD: ci-only-root-password
         run: docker compose config --quiet
 
+      - name: Database migration integration
+        env:
+          BLOOM_DB_HOST: 127.0.0.1
+          BLOOM_DB_PORT: '3306'
+          BLOOM_DB_NAME: mobicms
+          BLOOM_DB_USER: mobicms
+          BLOOM_DB_PASSWORD: ci-only-password
+        run: |
+          php bin/migrate.php
+          php bin/migrate.php
+          php -r 'require "vendor/autoload.php"; $c = require "config/container.php"; $p = $c->get(PDO::class); if ((int) $p->query("SELECT COUNT(*) FROM bloom__migrations")->fetchColumn() !== 2) exit(1); $p->query("SELECT session_id, modified, data FROM system__session LIMIT 0"); $p->query("SELECT setting_key, setting_value, value_type FROM bloom__settings LIMIT 0");'
       - name: HTTP runtime smoke test
         env:
           BLOOM_DB_HOST: 127.0.0.1
