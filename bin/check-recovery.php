@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Mobicms\Bloom\Database\MigrationRunner;
+use Mobicms\Bloom\Database\SchemaInspector;
 use Psr\Container\ContainerInterface;
 
 if (PHP_SAPI !== 'cli' || getenv('BLOOM_CI_TEST') !== '1') {
@@ -21,6 +22,9 @@ if ($original === false || !is_string($checksum = $original->fetchColumn())) {
 }
 try {
     $pdo->exec("UPDATE bloom__migrations SET checksum = REPEAT('0', 64) WHERE migration_id = '001_session'");
+    if ((new SchemaInspector($pdo))->isReady()) {
+        throw new RuntimeException('Tampered schema was reported ready.');
+    }
     $rejected = false;
     try {
         $runner->migrate();
@@ -38,6 +42,9 @@ try {
 }
 
 $runner->migrate();
+if (!(new SchemaInspector($pdo))->isReady()) {
+    throw new RuntimeException('Restored schema was not ready.');
+}
 $other = new PDO('mysql:host=127.0.0.1;port=3306;dbname=mobicms', 'mobicms', (string) getenv('BLOOM_DB_PASSWORD'));
 $lock = $other->query("SELECT GET_LOCK(CONCAT('bloom:', SHA1(DATABASE())), 0)");
 if ($lock === false || (string) $lock->fetchColumn() !== '1') {
