@@ -40,12 +40,17 @@ jobs:
         run: docker compose config --quiet
 
       - name: HTTP runtime smoke test
+        env:
+          BLOOM_DEBUG: '1'
+          BLOOM_COOKIE_SECURE: '0'
         run: |
-          php -S 127.0.0.1:8090 -t www www/index.php > /tmp/bloom-http.log 2>&1 &
+          php -S 127.0.0.1:8090 -t "$PWD/www" "$PWD/www/index.php" > /tmp/bloom-http.log 2>&1 &
           pid=$!
-          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/bloom-http.log' EXIT
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/bloom-http.log; if [ -f storage/log/app.log ]; then tail -n 100 storage/log/app.log; fi' EXIT
           for i in $(seq 1 20); do
-            if curl --silent --output /tmp/bloom-response --write-out '%{http_code}' http://127.0.0.1:8090/health | grep -qx 200; then
+            status=$(curl --silent --show-error --max-time 5 --output /tmp/bloom-response --write-out '%{http_code}' http://127.0.0.1:8090/health || true)
+            echo "HTTP status: $status"
+            if [ "$status" = 200 ]; then
               grep -q 'Bloom OK' /tmp/bloom-response
               exit 0
             fi
