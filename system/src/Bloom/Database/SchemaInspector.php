@@ -37,8 +37,17 @@ final class SchemaInspector
             }
         }
 
-        $statement = $this->pdo->query("SELECT COUNT(*) FROM bloom__migrations WHERE migration_id IN ('001_session', '002_settings')");
+        $statement = $this->pdo->prepare('SELECT checksum FROM bloom__migrations WHERE migration_id = ?');
+        if ($statement === false) {
+            return false;
+        }
 
-        return $statement !== false && (int) $statement->fetchColumn() === 2;
+        foreach (MigrationRegistry::definitions() as $id => $sql) {
+            if (!$statement->execute([$id]) || $statement->fetchColumn() !== hash('sha256', $sql)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
