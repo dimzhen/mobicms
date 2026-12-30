@@ -10,7 +10,7 @@ use HttpSoft\ErrorHandler\ErrorHandlerMiddleware;
 use HttpSoft\Router\Middleware\RouteDispatchMiddleware;
 use HttpSoft\Router\Middleware\RouteMatchMiddleware;
 use Mobicms\System\Http\IpAndUserAgentMiddleware;
-use Mobicms\System\Session\SessionMiddleware;
+use Mobicms\Bloom\Middleware\ConditionalSessionMiddleware;
 
 return function (Application $app): void {
     // You can remove unnecessary middleware, but it is not recommended to remove or reorder
@@ -41,7 +41,7 @@ return function (Application $app): void {
 
     // If cookies were set in the cookie manager, this middleware will add them to the response.
     $app->pipe(CookieSendMiddleware::class);
-    $app->pipe(SessionMiddleware::class);
+    $app->pipe(ConditionalSessionMiddleware::class);
 
     // Checks for the existence of a matching route (instance of Http Soft\Router\Route) as an attribute
     // in the request. If it exists, the handler for this route is used, otherwise the request processing
