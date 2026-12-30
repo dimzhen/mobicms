@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Mobicms\Bloom\Handler;
 
 use HttpSoft\Response\HtmlResponse;
+use Mobicms\Bloom\Database\SchemaInspector;
 use PDO;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -24,7 +25,10 @@ final class ReadinessHandler implements RequestHandlerInterface
         try {
             /** @var PDO $pdo */
             $pdo = $this->container->get(PDO::class);
-            $pdo->query('SELECT 1');
+            $schema = new SchemaInspector($pdo);
+            if (!$schema->isReady() || $schema->version() < 2) {
+                return new HtmlResponse('Database unavailable', 503);
+            }
         } catch (Throwable) {
             return new HtmlResponse('Database unavailable', 503);
         }
