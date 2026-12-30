@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 $configGlobal = [
     // Common settings
-    'debug'     => true,
+    'debug'     => getenv('BLOOM_DEBUG') === '1',
     'log_file'  => 'storage/log/app.log',
 
     // Session
@@ -12,7 +12,7 @@ $configGlobal = [
         'cookie_name'       => 'SESSID',
         'cookie_domain'     => null,
         'cookie_path'       => '/',
-        'cookie_secure'     => false,
+        'cookie_secure'     => getenv('BLOOM_COOKIE_SECURE') !== '0',
         'cookie_http_only'  => true,
         'lifetime'          => 10800,
         'gc_timestamp_file' => 'storage/cache/session_gc.timestamp',
