@@ -20,6 +20,11 @@ services:
       - ./.docker/log:/var/log/php84
     environment:
       TZ: ${TZ:-UTC}
+      BLOOM_DB_HOST: mysql
+      BLOOM_DB_NAME: mobicms
+      BLOOM_DB_USER: mobicms
+      BLOOM_DB_PASSWORD: ${BLOOM_DB_PASSWORD:?Set BLOOM_DB_PASSWORD}
+      BLOOM_COOKIE_SECURE: ${BLOOM_COOKIE_SECURE:-1}
     depends_on:
       - mysql
 
@@ -39,7 +44,9 @@ services:
       # Импорт дампа данных (если есть) при инициализации контейнера.
       - ./.docker/db-import:/docker-entrypoint-initdb.d
     environment:
-      MYSQL_ROOT_PASSWORD: 'root'
+      MYSQL_ROOT_PASSWORD: ${BLOOM_DB_ROOT_PASSWORD:?Set BLOOM_DB_ROOT_PASSWORD}
+      MYSQL_USER: mobicms
+      MYSQL_PASSWORD: ${BLOOM_DB_PASSWORD:?Set BLOOM_DB_PASSWORD}
       MYSQL_DATABASE: 'mobicms'
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
 
