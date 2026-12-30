@@ -14,6 +14,7 @@ use HttpSoft\Runner\MiddlewarePipeline;
 use HttpSoft\Runner\MiddlewarePipelineInterface;
 use HttpSoft\Runner\MiddlewareResolver;
 use HttpSoft\Runner\MiddlewareResolverInterface;
+use Mobicms\Bloom\Middleware\ConditionalSessionMiddleware;
 use Mobicms\Container\Container;
 use Mobicms\Render\Engine;
 use Mobicms\System\App\ApplicationFactory;
@@ -38,6 +39,7 @@ $container = new Container(
         'factories' =>
             [
                 Application::class                 => ApplicationFactory::class,
+                ConditionalSessionMiddleware::class => fn (ContainerInterface $c) => new ConditionalSessionMiddleware($c),
                 CookieManagerInterface::class      => fn () => new CookieManager(),
                 EmitterInterface::class            => fn () => new SapiEmitter(),
                 Engine::class                      => EngineFactory::class,
