@@ -14,3 +14,5 @@
 /storage/log/*
 !/storage/log/.gitkeep
 /vendor/
+
+/config/config.local.php
