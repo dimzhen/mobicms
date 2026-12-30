@@ -10,6 +10,7 @@
     <projectFiles>
         <directory name="system/src"/>
         <directory name="config"/>
+        <directory name="bin"/>
     </projectFiles>
 
     <forbiddenFunctions>
